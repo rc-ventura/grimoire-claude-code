@@ -29,9 +29,11 @@ Architecture decisions to preserve (rationale in spec §2.2):
 
 These are contracts shared across the four commands and any project that consumes them:
 
+- **Shared roles with `sdlc-team`**: `plugins/sdlc-team/agents/{qa-engineer,security-engineer,tech-lead}.md` carry the same personas and report structures as the `sdd-final-review` prompts. Change both together.
 - **Verdict vocabulary** is exactly `APPROVED` / `NEEDS WORK` / `BLOCKED`. Sub-agent verdicts are `PASS` / `FAIL`.
 - **Targeted dispatch is the point.** On `NEEDS WORK`, the Tech Leader names *only* the agents needed next (e.g. "QA only") to save tokens; `BLOCKED` triggers a full cycle. Preserve this when editing prompts.
 - **Report artifacts**: `reports/sdd-final-review/<spec-id>/cycle-<N>-<YYYYMMDD-HHmm>.md`. `<spec-id>` defaults to the sanitized current branch name; `<N>` is the highest existing cycle number + 1.
+- **Diff scope**: `[spec-id] [diff-range]` arguments; default range is the branch base (`git merge-base HEAD origin/develop` or the default branch) to `HEAD`. `HEAD~1` is only a last-resort fallback and must be stated in the report under "Scope and changed files". One consolidated file per cycle; standalone `/qa` and `/security` runs save `qa-<timestamp>.md` / `security-<timestamp>.md` in the same folder.
 - **Tech Leader context inputs**: it reads *every* file in `docs/adrs/*.md` and `docs/learning-lessons/*.md` of the *consuming* project, lists each by title, and checks compliance. The `/adr` and `/learning-lesson` skills produce those files.
 - Sub-agent reports use **fixed Markdown structures** (tables for bugs/findings with `severity | description | file:line`). The commands say "return this exact structure" — downstream parsing and the saved artifact assume it. Keep formats stable.
 

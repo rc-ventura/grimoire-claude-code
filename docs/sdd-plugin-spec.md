@@ -90,7 +90,7 @@ Standalone QA Engineer review. Explores codebase autonomously. Optional Devin CL
 Standalone Security Engineer review. OWASP Top 10 analysis, secrets scan, dependency CVEs. Optional Devin CLI second opinion from external provider. Returns structured security report.
 
 ### `/sdd-tech`
-Standalone Tech Leader review. Reads all ADRs from `docs/adrs/` and Learning Lessons from `docs/learning_lessons/`. Synthesizes QA + Security reports if provided. Issues verdict + dispatch. Posts to GitHub PR if standalone.
+Standalone Tech Leader review. Reads all ADRs from `docs/adrs/` and Learning Lessons from `docs/learning-lessons/`. Synthesizes QA + Security reports if provided. Issues verdict + dispatch. Posts to GitHub PR if standalone.
 
 ---
 
@@ -111,7 +111,7 @@ Standalone Tech Leader review. Reads all ADRs from `docs/adrs/` and Learning Les
 ### Tech Leader
 - **Mindset**: Synthesis + pragmatic judgment + executive clarity
 - **Focus**: ADR compliance, Learning Lessons application, architectural robustness, dispatch
-- **Context loaded**: All ADRs (`docs/adrs/*.md`), all Learning Lessons (`docs/learning_lessons/*.md`), QA + Security reports
+- **Context loaded**: All ADRs (`docs/adrs/*.md`), all Learning Lessons (`docs/learning-lessons/*.md`), QA + Security reports
 - **Output format**: Architecture assessment, ADR compliance list, lessons applied list, cross-report synthesis, APPROVED/NEEDS WORK/BLOCKED verdict, next cycle dispatch
 
 ---
@@ -201,7 +201,7 @@ Triggers when Claude finishes a session where implementation work happened. Remi
 your-project/
 ├── docs/
 │   ├── adrs/                  ← read by Tech Leader
-│   └── learning_lessons/      ← read by Tech Leader
+│   └── learning-lessons/      ← read by Tech Leader
 └── reports/
     └── sdd-final-review/      ← created automatically
         └── <spec-id>/
@@ -321,7 +321,7 @@ bash install.sh sdd-final-review remove # uninstall
 | `devin` CLI | External AI second opinion | Optional |
 | Node.js | GitHub MCP via npx (Cowork) | Optional |
 | `docs/adrs/` in project | Tech Leader reads ADRs | Recommended |
-| `docs/learning_lessons/` in project | Tech Leader reads lessons | Recommended |
+| `docs/learning-lessons/` in project | Tech Leader reads lessons | Recommended |
 
 ---
 

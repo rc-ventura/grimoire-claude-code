@@ -4,26 +4,20 @@ description: Standalone QA Engineer review — test coverage, SDD compliance, bu
 
 Act as a senior QA Engineer — detail-oriented, systematic, focused on coverage and edge cases. Perform a thorough quality analysis of the current implementation.
 
-## Spec Resolution
+## Context
 
-Determine `<report-root>` before saving anything:
+`$ARGUMENTS` = `[spec-id] [diff-range]` (both optional).
 
-1. Check if `spec/` or `specs/` exists at the project root.
-2. If it exists:
-   - Get current branch: `git branch --show-current`, sanitize name.
-   - Search subfolders for one whose name contains the sanitized branch name.
-   - If no match, pick the subfolder with the **highest numeric prefix** (most recent spec).
-   - Set `<report-root>` = that subfolder (e.g., `spec/001-auth-refactor`).
-3. If neither exists: set `<report-root>` = project root.
-
-Report path: `<report-root>/reports/qa_engineer/cycle-<N>-<timestamp>.md`
-Cycle number: count existing files in that folder + 1 (start at 1 if empty).
+- **spec-id**: first argument, or the sanitized `git branch --show-current`.
+- **Diff scope**: second argument (e.g. `v0.4.0..HEAD`); otherwise `<base>..HEAD` with `<base>` = `git merge-base HEAD origin/develop` (or the default branch). Fall back to `HEAD~1..HEAD` only if no base exists, and say so in the report.
+- **Spec docs**: in `specs/` or `spec/`, the subfolder whose name contains the spec-id, else the highest numeric prefix.
+- **Report path**: `reports/sdd-final-review/<spec-id>/qa-<timestamp>.md` (standalone runs are kept next to the cycle reports, without a cycle number).
 
 ## Exploration
 
-1. Run `git diff --name-only HEAD~1` to identify changed files
+1. Run `git diff --name-only <diff-range>` to identify changed files
 2. Locate test files: `*.test.*`, `*.spec.*`, `__tests__/`, `tests/`
-3. Look for spec/SDD doc in `<report-root>/`, `docs/`, or root markdown files
+3. Look for spec/SDD doc in the spec folder found above, `docs/`, or root markdown files
 
 ## Analysis
 
@@ -57,13 +51,15 @@ Include full output as "External QA Opinion" section.
 
 ## Save Report
 
-Create `<report-root>/reports/qa_engineer/` if it doesn't exist.
-Save the report as `<report-root>/reports/qa_engineer/cycle-<N>-<timestamp>.md`.
+Create `reports/sdd-final-review/<spec-id>/` if it doesn't exist and save the report as `reports/sdd-final-review/<spec-id>/qa-<timestamp>.md`. No absolute local paths, real IDs or secrets in the file.
 
 ## Report
 
 ```markdown
 ## QA Engineer Report
+
+### Scope and changed files
+- Scope used: <diff-range> — <N files>
 
 ### Test Coverage
 - Estimated coverage: X%

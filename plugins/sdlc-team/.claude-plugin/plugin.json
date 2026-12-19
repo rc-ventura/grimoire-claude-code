@@ -1,0 +1,19 @@
+{
+  "name": "sdlc-team",
+  "version": "0.2.0",
+  "description": "Time de agentes SDLC com DevSecOps: Product Owner, Business Analyst, Software Architect, UX/UI Designer, Tech Lead, Software Developer, Security Engineer, DevOps Engineer e QA Engineer, integrados ao Spec Kit e a uma revisão final SDD em ciclos.",
+  "author": {
+    "name": "Rafael Ventura"
+  },
+  "keywords": [
+    "sdlc",
+    "agents",
+    "spec-kit",
+    "sdd",
+    "devsecops",
+    "code-review"
+  ],
+  "license": "MIT",
+  "homepage": "https://rc-ventura.github.io/grimoire-claude-code",
+  "repository": "https://github.com/rc-ventura/grimoire-claude-code"
+}
