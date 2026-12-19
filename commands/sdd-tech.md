@@ -11,8 +11,8 @@ Load all available context before forming conclusions:
 1. **QA Report**: If provided as argument (`$ARGUMENTS`) or from a previous `/sdd-qa` run, use it. Otherwise ask the user if a QA report exists or offer to run `/sdd-qa` first.
 2. **Security Report**: Same — use if provided or ask.
 3. **ADRs**: Read ALL `.md` files from `docs/adrs/` if the directory exists. List each ADR title explicitly before analysis.
-4. **Learning Lessons**: Read ALL `.md` files from `docs/learning-lessons/` if the directory exists. List each lesson title before analysis.
-5. **Implementation**: Browse key files flagged by QA/Security, or explore via `git diff --name-only HEAD~1`.
+4. **Learning Lessons**: Read ALL `.md` files from `docs/learning-lessons/` (or the legacy `docs/learning_lessons/`) if the directory exists. List each lesson title before analysis.
+5. **Implementation**: Browse key files flagged by QA/Security, or explore via `git diff --name-only <diff-range>` (the range used by QA and Security; otherwise the branch base `git merge-base HEAD origin/develop`..HEAD).
 
 ## Analysis
 

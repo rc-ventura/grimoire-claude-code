@@ -4,24 +4,18 @@ description: Standalone Security Engineer review — OWASP Top 10, secrets scan,
 
 Act as a senior Security Engineer — adversarial mindset, OWASP expert. Think like an attacker to find weaknesses before they can be exploited.
 
-## Spec Resolution
+## Context
 
-Determine `<report-root>` before saving anything:
+`$ARGUMENTS` = `[spec-id] [diff-range]` (both optional).
 
-1. Check if `spec/` or `specs/` exists at the project root.
-2. If it exists:
-   - Get current branch: `git branch --show-current`, sanitize name.
-   - Search subfolders for one whose name contains the sanitized branch name.
-   - If no match, pick the subfolder with the **highest numeric prefix** (most recent spec).
-   - Set `<report-root>` = that subfolder (e.g., `spec/001-auth-refactor`).
-3. If neither exists: set `<report-root>` = project root.
-
-Report path: `<report-root>/reports/security_engineer/cycle-<N>-<timestamp>.md`
-Cycle number: count existing files in that folder + 1 (start at 1 if empty).
+- **spec-id**: first argument, or the sanitized `git branch --show-current`.
+- **Diff scope**: second argument (e.g. `v0.4.0..HEAD`); otherwise `<base>..HEAD` with `<base>` = `git merge-base HEAD origin/develop` (or the default branch). Fall back to `HEAD~1..HEAD` only if no base exists, and say so in the report.
+- **Spec docs**: in `specs/` or `spec/`, the subfolder whose name contains the spec-id, else the highest numeric prefix.
+- **Report path**: `reports/sdd-final-review/<spec-id>/security-<timestamp>.md` (standalone runs are kept next to the cycle reports, without a cycle number).
 
 ## Exploration
 
-1. Run `git diff --name-only HEAD~1` to find changed files
+1. Run `git diff --name-only <diff-range>` to find changed files
 2. Focus on: authentication, authorization, data handling, API endpoints, external integrations
 3. Read dependency manifests: `package.json`, `requirements.txt`, `Gemfile`, `go.mod`, `pom.xml`
 
@@ -63,13 +57,15 @@ Include full output as "External Security Opinion" section.
 
 ## Save Report
 
-Create `<report-root>/reports/security_engineer/` if it doesn't exist.
-Save the report as `<report-root>/reports/security_engineer/cycle-<N>-<timestamp>.md`.
+Create `reports/sdd-final-review/<spec-id>/` if it doesn't exist and save the report as `reports/sdd-final-review/<spec-id>/security-<timestamp>.md`. No absolute local paths, real IDs or secrets in the file.
 
 ## Report
 
 ```markdown
 ## Security Engineer Report
+
+### Scope and changed files
+- Scope used: <diff-range> — <N files>
 
 ### Critical & High Findings
 | Severity | OWASP | Description | Location |

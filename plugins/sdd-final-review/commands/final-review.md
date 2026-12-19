@@ -6,26 +6,36 @@ Execute the full SDD final review pipeline for the current implementation.
 
 ## Step 1: Identify Review Context
 
-- **Spec/Feature ID**: Use `$ARGUMENTS` if provided. Otherwise run `git branch --show-current` and sanitize the branch name (e.g., `feature/auth-refactor` → `auth-refactor`).
+`$ARGUMENTS` = `[spec-id] [diff-range]` (both optional, e.g. `004 v0.4.0..HEAD`).
+
+- **Spec/Feature ID**: first argument if provided. Otherwise run `git branch --show-current` and sanitize the branch name (e.g., `feature/auth-refactor` → `auth-refactor`).
 - **Timestamp**: Current date/time as `YYYYMMDD-HHmm`.
+
+### Diff Scope
+
+Review the whole change, not only the last commit. Determine `<diff-range>` in this order:
+
+1. The second argument, if provided (e.g. `v0.4.0..HEAD`, `develop..HEAD`).
+2. Otherwise the branch base: `git merge-base HEAD origin/develop` (or `origin/main` / the default branch if there is no `develop`) → `<base>..HEAD`.
+3. Only if no base can be found (e.g. you are on the default branch with no tag), fall back to `HEAD~1..HEAD` and say so in the report.
+
+Changed files: `git diff --name-only <diff-range>`. Pass `<diff-range>` to every sub-agent.
 
 ### Spec Resolution
 
-Determine `<report-root>` using this order:
+Find the spec documents the QA compares against:
 
 1. Check if `spec/` or `specs/` exists at the project root.
-2. If it exists:
-   - Search its subfolders for one whose name contains the sanitized branch/spec-id (e.g., `001-auth-refactor` matches `auth-refactor`).
-   - If no match, pick the subfolder with the **highest numeric prefix** (most recent spec).
-   - Set `<report-root>` = that subfolder (e.g., `spec/001-auth-refactor`).
-3. If neither `spec/` nor `specs/` exists: set `<report-root>` = project root.
+2. If it exists, use the subfolder whose name contains the sanitized branch/spec-id (e.g., `001-auth-refactor` matches `auth-refactor`); if no match, the subfolder with the **highest numeric prefix**. Call it `<spec-dir>`.
+3. Otherwise there is no `<spec-dir>`; look for spec docs in `docs/` or root markdown files.
 
-Report paths:
-- QA reports → `<report-root>/reports/qa_engineer/`
-- Security reports → `<report-root>/reports/security_engineer/`
-- Tech Leader reports → `<report-root>/reports/tech_leader/`
+### Report Location
 
-**Cycle number**: count existing files in `<report-root>/reports/tech_leader/`, increment by 1 (or start at 1).
+All cycles of a spec live in one folder at the project root:
+
+- `reports/sdd-final-review/<spec-id>/cycle-<N>-<timestamp>.md`
+- **Cycle number**: highest existing `cycle-<N>` in that folder + 1 (or 1).
+- If a previous cycle exists, read its **Next Cycle Dispatch** and **Mandatory Action Items**: dispatch only the agents it names and pass the items to them to verify first.
 
 ## Step 2: Parallel Review — QA Engineer + Security Engineer
 
@@ -38,7 +48,7 @@ Spawn with this prompt:
 You are a senior QA Engineer — detail-oriented, systematic, focused on coverage and edge cases.
 
 Analyze the current implementation:
-1. Run `git diff --name-only HEAD~1` to find changed files
+1. Run `git diff --name-only <diff-range>` to find changed files (the orchestrator gives you `<diff-range>`; report it under "Scope and changed files")
 2. Locate test files (*.test.*, *.spec.*, __tests__/, tests/)
 3. Run tests if possible: detect and execute npm test --coverage, pytest --cov, go test -cover, or equivalent
 4. Check for: null/undefined handling, off-by-one errors, unhandled errors, missing input validation
@@ -50,6 +60,9 @@ Analyze the current implementation:
 
 Return this exact structure:
 ## QA Engineer Report
+
+### Scope and changed files
+- Scope used: <diff-range> — <N files>
 
 ### Test Coverage
 - Estimated coverage: X%
@@ -81,7 +94,7 @@ Spawn with this prompt:
 You are a senior Security Engineer — adversarial mindset, OWASP expert, think like an attacker.
 
 Analyze the current implementation:
-1. Run `git diff --name-only HEAD~1` to find changed files
+1. Run `git diff --name-only <diff-range>` to find changed files (the orchestrator gives you `<diff-range>`; report it under "Scope and changed files")
 2. Focus on: auth, authorization, data handling, API endpoints, external integrations
 3. Read package.json, requirements.txt, go.mod, or equivalent for dependency CVEs
 4. Check OWASP Top 10:
@@ -103,6 +116,9 @@ Analyze the current implementation:
 
 Return this exact structure:
 ## Security Engineer Report
+
+### Scope and changed files
+- Scope used: <diff-range> — <N files>
 
 ### Critical & High Findings
 | Severity | OWASP | Description | Location |
@@ -139,7 +155,7 @@ Context provided:
 
 Your tasks:
 1. Read ALL ADR files from docs/adrs/*.md if directory exists — list each title
-2. Read ALL Learning Lesson files from docs/learning_lessons/*.md if directory exists — list each title
+2. Read ALL Learning Lesson files from docs/learning-lessons/*.md if directory exists — list each title
 3. Browse key implementation files flagged by QA and Security reports
 4. Analyze:
    - Architecture alignment with ADRs
@@ -185,17 +201,12 @@ Return this exact structure:
 
 ## Step 4: Save Report Artifact
 
-Create the report folders if they don't exist:
-- `<report-root>/reports/qa_engineer/`
-- `<report-root>/reports/security_engineer/`
-- `<report-root>/reports/tech_leader/`
+Create `reports/sdd-final-review/<spec-id>/` if it doesn't exist and save **one** consolidated file:
+`reports/sdd-final-review/<spec-id>/cycle-<N>-<timestamp>.md`
 
-Save each report to its folder as `cycle-<N>-<timestamp>.md`:
-- QA → `<report-root>/reports/qa_engineer/cycle-<N>-<timestamp>.md`
-- Security → `<report-root>/reports/security_engineer/cycle-<N>-<timestamp>.md`
-- Tech Leader → `<report-root>/reports/tech_leader/cycle-<N>-<timestamp>.md`
+If an agent was not dispatched this cycle, write "Not dispatched this cycle" in its section. Never write absolute local paths, real IDs or secrets into the report.
 
-The Tech Leader file contains the full consolidated report:
+The file contains the full consolidated report:
 
 ```markdown
 # SDD Final Review — <spec-id>
